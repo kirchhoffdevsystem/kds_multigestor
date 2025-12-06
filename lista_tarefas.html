@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lista de Tarefas</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-top: 0;
+        }
+
+        #taskInput,
+        #taskDate,
+        #taskDesc {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            outline: none;
+            box-sizing: border-box;
+            margin-bottom: 10px;
+        }
+
+        #taskDesc {
+            height: 80px;
+            resize: vertical;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 10px;
+            padding: 12px;
+            font-size: 16px;
+            background: #333;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #555;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+            margin-top: 20px;
+        }
+
+        li {
+            background: #ececec;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: 0.3s;
+            flex-wrap: wrap;
+        }
+
+        li.completed {
+            text-decoration: line-through;
+            background: #d4ffd4;
+        }
+
+        .taskText {
+            width: 100%;
+            cursor: pointer;
+        }
+
+        .descPreview {
+            font-size: 14px;
+            color: #666;
+            margin-top: 4px;
+        }
+
+        .dueDate {
+            font-size: 14px;
+            color: #555;
+            margin-top: 4px;
+        }
+
+        .deleteBtn {
+            width: 50%;
+            max-width: 100px;
+            background: #d9534f;
+            border: none;
+            padding: 7px 10px;
+            color: white;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .deleteBtn:hover {
+            background: #b52b27;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Lista de Tarefas</h1>
+
+        <input id="taskInput" type="text" placeholder="Título da tarefa...">
+        <textarea id="taskDesc" placeholder="Descrição da tarefa (opcional)..."></textarea>
+        <input id="taskDate" type="date">
+
+        <button onclick="addTask()">Adicionar Tarefa</button>
+
+        <ul id="taskList"></ul>
+    </div>
+
+    <script>
+        const taskInput = document.getElementById("taskInput");
+        const taskDesc = document.getElementById("taskDesc");
+        const taskDate = document.getElementById("taskDate");
+        const taskList = document.getElementById("taskList");
+
+        window.onload = () => loadTasks();
+
+        function addTask() {
+            const text = taskInput.value.trim();
+            const desc = taskDesc.value.trim();
+            const date = taskDate.value;
+
+            if (!text) {
+                alert("Digite um título para a tarefa!");
+                return;
+            }
+
+            if (!date) {
+                alert("Selecione uma data de vencimento!");
+                return;
+            }
+
+            const task = {
+                id: Date.now(),
+                text: text,
+                desc: desc,
+                due: date,
+                completed: false
+            };
+
+            saveTask(task);
+            renderTask(task);
+
+            taskInput.value = "";
+            taskDesc.value = "";
+            taskDate.value = "";
+        }
+
+        function renderTask(task) {
+            const li = document.createElement("li");
+            li.id = task.id;
+            li.className = task.completed ? "completed" : "";
+
+            const descPreview = task.desc ? task.desc.substring(0, 50) + "..." : "(sem descrição)";
+
+            li.innerHTML = `
+            <div class="taskText" onclick="toggleTask(${task.id})">
+                <strong>${task.text}</strong>
+                <div class="descPreview">${descPreview}</div>
+                <div class="dueDate">Vence em: ${formatDate(task.due)}</div>
+            </div>
+            <button class="deleteBtn" onclick="deleteTask(${task.id})">Excluir</button>
+        `;
+
+            taskList.appendChild(li);
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString + "T00:00:00");
+            return date.toLocaleDateString("pt-BR");
+        }
+
+        function toggleTask(id) {
+            const tasks = getSavedTasks();
+            const task = tasks.find(t => t.id === id);
+            task.completed = !task.completed;
+
+            localStorage.setItem("tasks", JSON.stringify(tasks));
+            document.getElementById(id).classList.toggle("completed");
+        }
+
+        function deleteTask(id) {
+            const tasks = getSavedTasks().filter(t => t.id !== id);
+            localStorage.setItem("tasks", JSON.stringify(tasks));
+            document.getElementById(id).remove();
+        }
+
+        function saveTask(task) {
+            const tasks = getSavedTasks();
+            tasks.push(task);
+            localStorage.setItem("tasks", JSON.stringify(tasks));
+        }
+
+        function getSavedTasks() {
+            return JSON.parse(localStorage.getItem("tasks")) || [];
+        }
+
+        function loadTasks() {
+            const tasks = getSavedTasks();
+            tasks.forEach(task => renderTask(task));
+        }
+    </script>
+
+</body>
+
+</html>

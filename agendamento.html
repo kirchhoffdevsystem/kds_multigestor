@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Agendamentos</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            text-align: center;
+            margin-top: 0;
+        }
+
+        /* calendário */
+        .calendarHeader {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+        }
+
+        .calendarHeader button {
+            padding: 6px 12px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            background: #333;
+            color: white;
+            transition: 0.2s;
+        }
+
+        .calendarHeader button:hover {
+            background: #555;
+        }
+
+        .calendarHeader h3 {
+            margin: 0;
+        }
+
+        .calendar {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+            margin-top: 10px;
+        }
+
+        .day {
+            padding: 15px;
+            background: #eee;
+            text-align: center;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .day:hover {
+            background: #ddd;
+        }
+
+        .day.hasEvent {
+            background: #b3ffb3;
+            font-weight: bold;
+        }
+
+        .day.selected {
+            background: #80c0ff !important;
+            color: white;
+            font-weight: bold;
+        }
+
+        /* lista de agendamentos */
+        #scheduleList {
+            margin-top: 25px;
+        }
+
+        .eventItem {
+            background: #ececec;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+
+        /* formulário */
+        input,
+        textarea {
+            width: 100%;
+            padding: 10px;
+            margin-top: 8px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+
+        textarea {
+            resize: vertical;
+            height: 60px;
+        }
+
+        button.addBtn {
+            margin-top: 10px;
+            width: 100%;
+            padding: 12px;
+            background: #333;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button.addBtn:hover {
+            background: #555;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Agendamentos</h1>
+
+        <h3>Adicionar Agendamento</h3>
+        <input id="eventTitle" type="text" placeholder="Título do agendamento">
+        <textarea id="eventDesc" placeholder="Descrição..."></textarea>
+        <input id="eventDate" type="date">
+        <button class="addBtn" onclick="addEvent()">Salvar Agendamento</button>
+
+        <h3>Calendário</h3>
+        <div class="calendarHeader">
+            <button onclick="prevMonth()">&lt;</button>
+            <h3 id="monthYear"></h3>
+            <button onclick="nextMonth()">&gt;</button>
+        </div>
+        <div id="calendar" class="calendar"></div>
+
+        <h3>Lista de Agendamentos</h3>
+        <div id="scheduleList"></div>
+    </div>
+
+    <script>
+        let selectedDay = null;
+        let currentMonth = new Date().getMonth();
+        let currentYear = new Date().getFullYear();
+
+        const monthNames = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
+            "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+
+        window.onload = () => {
+            renderCalendar();
+            showAllEvents();
+        };
+
+        function addEvent() {
+            const title = document.getElementById("eventTitle").value.trim();
+            const desc = document.getElementById("eventDesc").value.trim();
+            const date = document.getElementById("eventDate").value;
+
+            if (!title || !date) {
+                alert("Preencha pelo menos o título e a data!");
+                return;
+            }
+
+            const event = { id: Date.now(), title, desc, date };
+            const events = getEvents();
+            events.push(event);
+            localStorage.setItem("events", JSON.stringify(events));
+
+            clearInputs();
+            renderCalendar();
+            if (selectedDay === date) {
+                showEventsByDate(date);
+            } else {
+                showAllEvents();
+            }
+        }
+
+        function clearInputs() {
+            document.getElementById("eventTitle").value = "";
+            document.getElementById("eventDesc").value = "";
+            document.getElementById("eventDate").value = "";
+        }
+
+        function getEvents() {
+            return JSON.parse(localStorage.getItem("events")) || [];
+        }
+
+        function renderCalendar() {
+            const calendar = document.getElementById("calendar");
+            calendar.innerHTML = "";
+
+            document.getElementById("monthYear").textContent = `${monthNames[currentMonth]} ${currentYear}`;
+
+            const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+            const totalDays = new Date(currentYear, currentMonth + 1, 0).getDate();
+
+            for (let i = 0; i < firstDay; i++) {
+                calendar.innerHTML += `<div></div>`;
+            }
+
+            const events = getEvents();
+
+            for (let day = 1; day <= totalDays; day++) {
+                const dateStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const hasEvent = events.some(ev => ev.date === dateStr);
+
+                const div = document.createElement("div");
+                div.className = "day" + (hasEvent ? " hasEvent" : "");
+                div.textContent = day;
+
+                div.onclick = () => {
+                    selectedDay = dateStr;
+                    highlightSelected(div);
+                    showEventsByDate(dateStr);
+                };
+
+                calendar.appendChild(div);
+            }
+        }
+
+        function highlightSelected(div) {
+            document.querySelectorAll(".day").forEach(d => d.classList.remove("selected"));
+            div.classList.add("selected");
+        }
+
+        function showEventsByDate(date) {
+            const events = getEvents().filter(ev => ev.date === date);
+            const list = document.getElementById("scheduleList");
+            list.innerHTML = "";
+
+            if (events.length === 0) {
+                list.innerHTML = "<p>Nenhum agendamento para este dia.</p>";
+                return;
+            }
+
+            events.sort((a, b) => new Date(a.date) - new Date(b.date));
+
+            events.forEach(ev => {
+                list.innerHTML += `
+                <div class="eventItem">
+                    <strong>${ev.title}</strong><br>
+                    <small>${formatDate(ev.date)}</small>
+                    <p>${ev.desc || ""}</p>
+                </div>
+            `;
+            });
+        }
+
+        function showAllEvents() {
+            const events = getEvents().sort((a, b) => new Date(a.date) - new Date(b.date));
+            const list = document.getElementById("scheduleList");
+            list.innerHTML = "";
+
+            if (events.length === 0) {
+                list.innerHTML = "<p>Nenhum agendamento cadastrado.</p>";
+                return;
+            }
+
+            events.forEach(ev => {
+                list.innerHTML += `
+                <div class="eventItem">
+                    <strong>${ev.title}</strong><br>
+                    <small>${formatDate(ev.date)}</small>
+                    <p>${ev.desc || ""}</p>
+                </div>
+            `;
+            });
+        }
+
+        function formatDate(dateStr) {
+            const d = new Date(dateStr + "T00:00:00");
+            return d.toLocaleDateString("pt-BR");
+        }
+
+        function prevMonth() {
+            currentMonth--;
+            if (currentMonth < 0) {
+                currentMonth = 11;
+                currentYear--;
+            }
+            selectedDay = null;
+            renderCalendar();
+            showAllEvents();
+        }
+
+        function nextMonth() {
+            currentMonth++;
+            if (currentMonth > 11) {
+                currentMonth = 0;
+                currentYear++;
+            }
+            selectedDay = null;
+            renderCalendar();
+            showAllEvents();
+        }
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="estoque.css">
+    <title>Gestão de Estoque</title>
+</head>
+
+<body>
+
+    <h1>Gestão de Estoque</h1>
+
+    <div class="card">
+        <h3>Adicionar Produto</h3>
+
+        <input id="nome" placeholder="Nome do produto">
+        <input id="quantidade" type="number" placeholder="Quantidade">
+        <input id="preco" type="number" placeholder="Preço (R$)" step="0.01">
+
+        <button onclick="adicionarProduto()">Adicionar</button>
+    </div>
+
+    <h3>Produtos em Estoque</h3>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Produto</th>
+                <th>Qtd.</th>
+                <th>Preço</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody id="lista"></tbody>
+    </table>
+
+    <script>
+
+        // Lista de produtos para adicionar na primeira execução
+        const produtosIniciais = [
+            { nome: "Tinta Facial Color Make - Branca", quantidade: 12, preco: 15.90 },
+            { nome: "Tinta Facial Color Make - Preta", quantidade: 10, preco: 15.90 },
+            { nome: "Tinta Facial Color Make - Vermelha", quantidade: 8, preco: 15.90 },
+            { nome: "Pincel Fino para Detalhes", quantidade: 20, preco: 9.50 },
+            { nome: "Pincel Chato para Área Maior", quantidade: 15, preco: 12.00 },
+            { nome: "Glitter Cosmetic Grade - Prata", quantidade: 10, preco: 18.00 },
+            { nome: "Glitter Cosmetic Grade - Dourado", quantidade: 10, preco: 18.00 },
+            { nome: "Esponja de Maquiagem para Textura", quantidade: 25, preco: 5.00 },
+            { nome: "Selante Fixador de Maquiagem", quantidade: 6, preco: 29.90 },
+            { nome: "Paleta Profissional de Tintas Faciais", quantidade: 5, preco: 89.90 }
+        ];
+
+        function carregarEstoque() {
+            return JSON.parse(localStorage.getItem("estoque") || "[]");
+        }
+
+        function salvarEstoque(estoque) {
+            localStorage.setItem("estoque", JSON.stringify(estoque));
+        }
+
+        // Adiciona os 10 produtos se o estoque estiver vazio
+        function inicializarProdutos() {
+            const estoque = carregarEstoque();
+            if (estoque.length === 0) {
+                salvarEstoque(produtosIniciais);
+            }
+        }
+
+        function atualizarTabela() {
+            const lista = document.getElementById("lista");
+            const estoque = carregarEstoque();
+
+            lista.innerHTML = "";
+
+            estoque.forEach((p, i) => {
+                lista.innerHTML += `
+                <tr>
+                    <td>${p.nome}</td>
+                    <td>${p.quantidade}</td>
+                    <td>R$ ${p.preco.toFixed(2)}</td>
+                    <td><button class="btn-del" onclick="remover(${i})">X</button></td>
+                </tr>
+            `;
+            });
+        }
+
+        function adicionarProduto() {
+            const nome = document.getElementById("nome").value.trim();
+            const quantidade = parseInt(document.getElementById("quantidade").value);
+            const preco = parseFloat(document.getElementById("preco").value);
+
+            if (!nome || isNaN(quantidade) || isNaN(preco)) {
+                alert("Preencha todos os campos!");
+                return;
+            }
+
+            const estoque = carregarEstoque();
+            estoque.push({ nome, quantidade, preco });
+            salvarEstoque(estoque);
+
+            atualizarTabela();
+
+            document.getElementById("nome").value = "";
+            document.getElementById("quantidade").value = "";
+            document.getElementById("preco").value = "";
+        }
+
+        function remover(index) {
+            const estoque = carregarEstoque();
+            estoque.splice(index, 1);
+            salvarEstoque(estoque);
+            atualizarTabela();
+        }
+
+        inicializarProdutos();
+        atualizarTabela();
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Notificações</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            text-align: center;
+            margin-top: 0;
+        }
+
+        #notificationList {
+            margin-top: 20px;
+        }
+
+        .notificationItem {
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            background: #ececec;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: 0.3s;
+        }
+
+        .notificationItem.read {
+            background: #d4ffd4;
+            text-decoration: line-through;
+            color: #555;
+        }
+
+        .markReadBtn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            background: #337ab7;
+            color: white;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .markReadBtn:hover {
+            background: #285e8e;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Notificações</h1>
+        <div id="notificationList"></div>
+    </div>
+
+    <script>
+        // Notificações fictícias
+        const notifications = [
+            { id: 1, title: "Atualização de sistema", desc: "O sistema será atualizado às 22h.", read: false },
+            { id: 2, title: "Nova mensagem", desc: "Você recebeu uma nova mensagem do João.", read: true },
+            { id: 3, title: "Lembrete de reunião", desc: "Reunião com a equipe às 10h.", read: false },
+            { id: 4, title: "Promoção disponível", desc: "Confira a promoção especial desta semana.", read: true },
+            { id: 5, title: "Nova tarefa atribuída", desc: "Você foi designado para revisar o relatório.", read: false },
+            { id: 6, title: "Manutenção programada", desc: "O servidor estará fora do ar das 2h às 4h.", read: true },
+            { id: 7, title: "Notificação de segurança", desc: "Atualize sua senha para maior segurança.", read: false },
+            { id: 8, title: "Evento próximo", desc: "Workshop online amanhã às 15h.", read: true },
+            { id: 9, title: "Aviso importante", desc: "Verifique as políticas internas.", read: false },
+            { id: 10, title: "Boletim semanal", desc: "Confira as notícias da semana.", read: true },
+        ];
+
+        function renderNotifications() {
+            const list = document.getElementById("notificationList");
+            list.innerHTML = "";
+
+            notifications.forEach(n => {
+                const div = document.createElement("div");
+                div.className = "notificationItem" + (n.read ? " read" : "");
+                div.innerHTML = `
+                <div>
+                    <strong>${n.title}</strong>
+                    <p>${n.desc}</p>
+                </div>
+                ${!n.read ? `<button class="markReadBtn" onclick="markAsRead(${n.id})">Marcar como lida</button>` : ""}
+            `;
+                list.appendChild(div);
+            });
+        }
+
+        function markAsRead(id) {
+            const notif = notifications.find(n => n.id === id);
+            if (notif) {
+                notif.read = true;
+                renderNotifications();
+            }
+        }
+
+        window.onload = () => {
+            renderNotifications();
+        };
+    </script>
+
+</body>
+
+</html>

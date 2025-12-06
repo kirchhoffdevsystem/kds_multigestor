@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Menu de Navegação</title>
+
+<!-- Font Awesome CDN para ícones -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-pV0C4qF1cTtZyXr/jbV5EOtDZzIjlzYqQ+b8XQ/mfZ1eeFqTfOl0/5lX8tdYkz3cL5UQZJt4lIP1T5I6j5hF0g==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+<style>
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #f5f5f5;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        padding: 50px 20px;
+    }
+
+    .menu-container {
+        width: 100%;
+        max-width: 800px;
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+    }
+
+    .menu-item {
+        background: white;
+        border-radius: 12px;
+        padding: 20px;
+        display: flex;
+        align-items: center;
+        text-decoration: none;
+        transition: 0.3s;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        color: #333;
+    }
+
+    .menu-item:hover {
+        background: #f0f0f0;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+
+    .menu-item i {
+        font-size: 30px;
+        margin-right: 15px;
+        width: 40px;
+        text-align: center;
+        color: #333;
+    }
+
+    .menu-item span {
+        font-size: 18px;
+        font-weight: 500;
+        color: #333;
+    }
+
+    @media(max-width: 600px) {
+        .menu-container {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+</head>
+
+<body>
+<div class="menu-container">
+    <a href="agendamento.html" class="menu-item">
+        <i class="fas fa-calendar-check"></i>
+        <span>Agendamento</span>
+    </a>
+
+    <a href="estoque.html" class="menu-item">
+        <i class="fas fa-boxes"></i>
+        <span>Estoque</span>
+    </a>
+
+    <a href="bloco_notas.html" class="menu-item">
+        <i class="fas fa-sticky-note"></i>
+        <span>Notas</span>
+    </a>
+
+    <a href="lista_tarefas.html" class="menu-item">
+        <i class="fas fa-tasks"></i>
+        <span>A Fazer</span>
+    </a>
+
+    <a href="calendario-geral.html" class="menu-item">
+        <i class="fas fa-calendar-alt"></i>
+        <span>Calendário Geral</span>
+    </a>
+
+    <a href="notificacoes.html" class="menu-item">
+        <i class="fas fa-bell"></i>
+        <span>Notificações</span>
+    </a>
+
+    <a href="clientes.html" class="menu-item">
+        <i class="fas fa-user-friends"></i>
+        <span>Clientes</span>
+    </a>
+
+    <a href="financeiro.html" class="menu-item">
+        <i class="fas fa-dollar-sign"></i>
+        <span>Financeiro</span>
+    </a>
+</div>
+</body>
+</html>

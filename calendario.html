@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calendário Geral</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            text-align: center;
+            margin-top: 0;
+        }
+
+        .calendarHeader {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+        }
+
+        .calendarHeader button {
+            padding: 6px 12px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            background: #333;
+            color: white;
+            transition: 0.2s;
+        }
+
+        .calendarHeader button:hover {
+            background: #555;
+        }
+
+        .calendarHeader h3 {
+            margin: 0;
+        }
+
+        .calendar {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+            margin-top: 10px;
+        }
+
+        .day {
+            min-height: 80px;
+            background: #eee;
+            border-radius: 6px;
+            padding: 5px;
+            position: relative;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .day:hover {
+            background: #ddd;
+        }
+
+        .day.selected {
+            background: #80c0ff !important;
+        }
+
+        .dayNumber {
+            font-weight: bold;
+        }
+
+        .tags {
+            margin-top: 5px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 3px;
+        }
+
+        .tag {
+            font-size: 10px;
+            color: white;
+            padding: 2px 4px;
+            border-radius: 4px;
+            white-space: nowrap;
+        }
+
+        .tag.tarefa {
+            background: #3498db;
+        }
+
+        .tag.agendamento {
+            background: #2ecc71;
+        }
+
+        .tag.conta {
+            background: #e74c3c;
+        }
+
+        .tag.recebimento {
+            background: #f39c12;
+        }
+
+        .tag.estoque {
+            background: #9b59b6;
+        }
+
+        /* Lista de compromissos */
+        #dayDetails {
+            margin-top: 20px;
+        }
+
+        .eventItem {
+            background: #ececec;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 5px;
+            display: inline-block;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Calendário Geral</h1>
+
+        <div class="calendarHeader">
+            <button onclick="prevMonth()">&lt;</button>
+            <h3 id="monthYear"></h3>
+            <button onclick="nextMonth()">&gt;</button>
+        </div>
+
+        <div id="calendar" class="calendar"></div>
+
+        <h3>Compromissos do dia</h3>
+        <div id="dayDetails">
+            <p>Selecione um dia para ver os compromissos.</p>
+        </div>
+    </div>
+
+    <script>
+        let currentMonth = new Date().getMonth();
+        let currentYear = new Date().getFullYear();
+        let selectedDay = null;
+
+        const monthNames = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
+            "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+
+        // Informações fictícias
+        const fakeData = [
+            { date: "2025-12-03", type: "tarefa" },
+            { date: "2025-12-03", type: "conta" },
+            { date: "2025-12-05", type: "agendamento" },
+            { date: "2025-12-08", type: "recebimento" },
+            { date: "2025-12-08", type: "estoque" },
+            { date: "2025-12-10", type: "tarefa" },
+            { date: "2025-12-12", type: "agendamento" },
+            { date: "2025-12-12", type: "conta" },
+            { date: "2025-12-15", type: "recebimento" },
+            { date: "2025-12-18", type: "estoque" },
+            { date: "2025-12-20", type: "tarefa" },
+            { date: "2025-12-22", type: "agendamento" },
+            { date: "2025-12-25", type: "recebimento" },
+        ];
+
+        function renderCalendar() {
+            const calendar = document.getElementById("calendar");
+            calendar.innerHTML = "";
+            document.getElementById("monthYear").textContent = `${monthNames[currentMonth]} ${currentYear}`;
+
+            const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+            const totalDays = new Date(currentYear, currentMonth + 1, 0).getDate();
+
+            // Espaços vazios
+            for (let i = 0; i < firstDay; i++) calendar.innerHTML += `<div></div>`;
+
+            for (let day = 1; day <= totalDays; day++) {
+                const dateStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const dayDiv = document.createElement("div");
+                dayDiv.className = "day";
+                if (selectedDay === dateStr) dayDiv.classList.add("selected");
+
+                dayDiv.innerHTML = `<div class="dayNumber">${day}</div><div class="tags"></div>`;
+                const tagsDiv = dayDiv.querySelector(".tags");
+
+                fakeData.filter(f => f.date === dateStr).forEach(f => {
+                    const tag = document.createElement("span");
+                    tag.className = `tag ${f.type}`;
+                    tag.textContent = f.type === "estoque" ? "Estoque: Produto" : capitalize(f.type);
+                    tagsDiv.appendChild(tag);
+                });
+
+                dayDiv.onclick = () => {
+                    selectedDay = dateStr;
+                    renderCalendar();
+                    showDayDetails(dateStr);
+                };
+
+                calendar.appendChild(dayDiv);
+            }
+        }
+
+        function capitalize(str) {
+            return str.charAt(0).toUpperCase() + str.slice(1);
+        }
+
+        function showDayDetails(dateStr) {
+            const details = document.getElementById("dayDetails");
+            const dayEvents = fakeData.filter(f => f.date === dateStr);
+
+            if (dayEvents.length === 0) {
+                details.innerHTML = "<p>Não há compromissos para este dia.</p>";
+                return;
+            }
+
+            details.innerHTML = "";
+            dayEvents.forEach(ev => {
+                const div = document.createElement("div");
+                div.className = "eventItem";
+                div.textContent = ev.type === "estoque" ? "Estoque: Produto" : capitalize(ev.type);
+                details.appendChild(div);
+            });
+        }
+
+        function prevMonth() {
+            currentMonth--;
+            if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+            selectedDay = null;
+            renderCalendar();
+            document.getElementById("dayDetails").innerHTML = "<p>Selecione um dia para ver os compromissos.</p>";
+        }
+
+        function nextMonth() {
+            currentMonth++;
+            if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+            selectedDay = null;
+            renderCalendar();
+            document.getElementById("dayDetails").innerHTML = "<p>Selecione um dia para ver os compromissos.</p>";
+        }
+
+        window.onload = renderCalendar;
+    </script>
+
+</body>
+
+</html>
